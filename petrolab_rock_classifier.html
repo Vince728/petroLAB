@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetroLab — Rock Classification & Plotting Studio</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#2a3b55;--text:#edf3fb;--muted:#9fb0c7;--accent:#63d5c2;--gold:#f2c879;--blue:#82b7ff;--danger:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1b2c46 0,#0b1220 42%);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{padding:26px clamp(18px,4vw,54px) 18px;border-bottom:1px solid var(--line);background:#0b1220dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#63d5c2,#5488ca);display:grid;place-items:center;color:#071521;font-size:22px;font-weight:900}
+h1{font-size:clamp(22px,3vw,30px);margin:0;letter-spacing:-.7px}.sub{color:var(--muted);margin:3px 0 0;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active{background:#1c3946;color:var(--accent);border-color:#39766f}
+main{max-width:1400px;margin:auto;padding:24px clamp(14px,3vw,40px) 60px}.view{display:none}.view.active{display:block}
+.layout{display:grid;grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:18px;align-items:start}.panel{background:linear-gradient(180deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0002}.panel h2{font-size:18px;margin:0 0 12px}.panel h3{font-size:14px;margin:18px 0 8px;color:#cbd8e9}
+label{display:block;color:#c5d2e3;font-size:12px;font-weight:700;margin:10px 0 5px}input,select,textarea{width:100%;background:#0b1525;border:1px solid #30435e;color:var(--text);border-radius:9px;padding:10px 11px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}input[type=number]{font-variant-numeric:tabular-nums}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+button{font:inherit}.primary,.secondary,.smallbtn{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:750}.primary{background:var(--accent);color:#09201f}.secondary,.smallbtn{background:#22334d;color:#dce8f7;border:1px solid #344b69}.smallbtn{padding:6px 9px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hint{font-size:12px;color:var(--muted);margin:7px 0}.note{border-left:3px solid var(--gold);padding:9px 11px;background:#2c281d66;color:#d9d1bd;border-radius:5px;font-size:12px;margin:12px 0}
+.result{background:#0c1728;border:1px solid #2c405d;border-radius:12px;padding:14px;margin-top:12px}.result .rock{font-size:23px;font-weight:850;color:var(--accent);line-height:1.2}.result p{margin:8px 0;color:#c6d3e4}.pill{display:inline-block;background:#20374b;color:#a9e8dd;border:1px solid #365d65;border-radius:99px;padding:3px 8px;font-size:11px;margin:3px 4px 0 0}
+.plotbox{background:#0a1423;border:1px solid #283b56;border-radius:13px;padding:12px;min-height:390px}.plothead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.plothead h2{margin:0}.legend{font-size:12px;color:var(--muted)}svg{width:100%;height:auto;display:block;max-height:570px}.triangle{fill:#111f33;stroke:#8ea6c3;stroke-width:2}.field{fill:#20334a;stroke:#4a607b;stroke-width:1}.fieldlabel{fill:#c8d8ea;font-size:12px;text-anchor:middle}.axislabel{fill:#e8f1fb;font-size:14px;font-weight:700;text-anchor:middle}.point{fill:#ffcc72;stroke:#fff1ce;stroke-width:2}.pointlabel{fill:#fff0ce;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;border-bottom:1px solid #293a53;padding:8px 6px}th{color:#9fb5d0}td input{padding:7px}.mineralrow{display:grid;grid-template-columns:1fr 100px 30px;gap:7px;margin:7px 0}.mineralrow button{border:0;background:#392833;color:#ffb5b5;border-radius:7px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.info{background:#111e31;border:1px solid var(--line);padding:14px;border-radius:12px}.info h3{margin:0 0 5px;color:var(--accent)}.info p{margin:0;color:#bdcadd;font-size:13px}.small{font-size:12px;color:var(--muted)}.sectiontitle{margin:0 0 14px}.warning{color:#ffd28a;font-size:12px}.hidden{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}header{position:static}}@media(max-width:520px){.cards{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.mineralrow{grid-template-columns:1fr 75px 28px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">P</div><div><h1>PetroLab</h1><div class="sub">Rock identification · Mineral modes · Geological plots · Field descriptions</div></div></div>
+ <nav>
+  <button class="tab active" data-view="igneous">Igneous & QAPF</button>
+  <button class="tab" data-view="volcanic">Volcanic fragments</button>
+  <button class="tab" data-view="metamorphic">Metamorphic</button>
+  <button class="tab" data-view="sedimentary">Sedimentary</button>
+  <button class="tab" data-view="minerals">Mineral guide</button>
+ </nav>
+</header>
+<main>
+<section id="igneous" class="view active">
+ <h2 class="sectiontitle">Igneous rock classifier & QAPF plot</h2>
+ <div class="layout">
+  <div class="panel">
+   <h2>1 · Enter modal mineral percentages</h2>
+   <p class="hint">Enter the estimated volume % of each mineral. The QAPF plot renormalizes Q + A + P + F to 100%; mafic minerals are excluded from that triangle.</p>
+   <div id="mineralInputs"></div>
+   <div class="actions"><button class="secondary" id="addMineral">+ Add mineral</button><button class="secondary" id="sampleIg">Load example</button><button class="secondary" id="clearIg">Clear</button></div>
+   <div class="note">QAPF is appropriate for classifying many intrusive and volcanic igneous rocks using modal proportions. It is not a universal plot for every igneous rock. If you have no modal data, do not guess percentages.</div>
+   <h3>Rock texture and setting</h3>
+   <div class="grid2"><div><label>Texture / grain size</label><select id="texture"><option value="coarse">Phaneritic (coarse-grained)</option><option value="medium">Medium-grained</option><option value="fine">Aphanitic (fine-grained)</option><option value="glassy">Glassy</option><option value="porphyritic">Porphyritic</option><option value="pegmatitic">Pegmatitic / very coarse</option><option value="pyroclastic">Pyroclastic</option></select></div><div><label>Setting</label><select id="setting"><option value="plutonic">Plutonic / intrusive</option><option value="volcanic">Volcanic / extrusive</option><option value="hypabyssal">Hypabyssal / shallow intrusive</option><option value="unknown">Not sure</option></select></div></div>
+   <label>Extra observations (optional)</label><textarea id="igNotes" rows="2" placeholder="e.g. dark, visible crystals, olivine present, vesicles..."></textarea>
+   <div class="actions"><button class="primary" id="classifyIg">Classify & plot</button></div>
+   <div id="igResult" class="result"><span class="small">Your rock name and description will appear here.</span></div>
+  </div>
+  <div class="panel">
+   <div class="plothead"><h2>QAPF diagram</h2><span class="legend">IUGS-style simplified modal fields</span></div>
+   <div class="plotbox"><svg id="qapf" viewBox="0 0 620 540" role="img" aria-label="QAPF triangular classification diagram">
+    <polygon class="triangle" points="310,55 75,455 545,455"/>
+    <polygon class="field" points="310,55 193,255 427,255"/><polygon class="field" points="193,255 75,455 310,455"/><polygon class="field" points="427,255 545,455 310,455"/>
+    <text class="fieldlabel" x="310" y="170">Quartz-rich</text><text class="fieldlabel" x="170" y="365">Plagioclase-rich</text><text class="fieldlabel" x="450" y="365">Alkali feldspar-rich</text>
+    <text class="axislabel" x="310" y="30">Q · Quartz</text><text class="axislabel" x="55" y="490">P · Plagioclase</text><text class="axislabel" x="565" y="490">A · Alkali feldspar</text>
+    <text class="fieldlabel" x="310" y="480">Q + A + P = 100% (normalized)</text>
+    <circle id="qPoint" class="point hidden" r="8" cx="310" cy="300"/><text id="qPointLabel" class="pointlabel hidden" x="322" y="295">Your sample</text>
+   </svg></div>
+   <p class="hint">This is a teaching-oriented simplified QAPF display. The field names and boundaries shown in the plot are indicative, not a substitute for the full IUGS diagram and its separate rock-family subdivisions. Feldspathoid-bearing samples use the F-side logic and cannot contain modal quartz.</p>
+   <div class="result" id="plotReadout"><span class="small">Enter Q, A and P values, then select “Classify & plot”.</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="volcanic" class="view">
+ <h2 class="sectiontitle">Pyroclastic and volcanic fragment classifier</h2>
+ <div class="layout">
+  <div class="panel">
+   <h2>Enter fragment observations</h2>
+   <label>Dominant fragment size</label><select id="clastSize"><option value="ash">Ash — less than 2 mm</option><option value="lapilli">Lapilli — 2 to 64 mm</option><option value="large">Blocks / bombs — greater than 64 mm</option></select>
+   <label>Shape of large clasts</label><select id="clastShape"><option value="mixed">Mixed / not sure</option><option value="angular">Angular (block)</option><option value="rounded">Rounded or streamlined (bomb)</option></select>
+   <label>Material / composition</label><select id="clastMaterial"><option value="lithic">Lithic (rock fragments)</option><option value="crystal">Crystal fragments</option><option value="vitric">Vitric (glass / pumice shards)</option><option value="mixed">Mixed fragment types</option></select>
+   <label>How much coarse material? (optional)</label><select id="coarseAmount"><option value="dominant">Dominant / poorly sorted</option><option value="some">Some coarse clasts in ash matrix</option><option value="mostlyash">Mostly ash matrix</option></select>
+   <label>Notes</label><textarea id="volNotes" rows="3" placeholder="e.g. welded, pumice-rich, lithic-rich, bedded..."></textarea>
+   <div class="actions"><button class="primary" id="classifyVol">Identify deposit / rock</button><button class="secondary" id="volExample">Load example</button></div>
+  </div>
+  <div class="panel"><h2>Classification result</h2><div id="volResult" class="result"><span class="small">Your pyroclastic description will appear here.</span></div>
+   <h3>Fragment size reference</h3><div class="cards">
+    <div class="info"><h3>Ash</h3><p>Less than 2 mm. Consolidated ash-rich deposit is commonly called tuff.</p></div>
+    <div class="info"><h3>Lapilli</h3><p>2–64 mm. Lapilli tuff or lapillistone depends on the proportion of ash matrix.</p></div>
+    <div class="info"><h3>Bombs / blocks</h3><p>Greater than 64 mm. Rounded or aerodynamic clasts are bombs; angular clasts are blocks.</p></div>
+   </div>
+   <div class="note">“Volcanic breccia” is a broad descriptive term for a rock dominated by coarse angular volcanic fragments. The exact name depends on clast size, shape, matrix and deposit type.</div>
+  </div>
+ </div>
+</section>
+
+<section id="metamorphic" class="view">
+ <h2 class="sectiontitle">Metamorphic rock guide & description builder</h2>
+ <div class="layout">
+  <div class="panel">
+   <h2>Enter metamorphic features</h2>
+   <label>Texture</label><select id="metaTexture"><option value="slatey">Slaty cleavage</option><option value="phyllitic">Phyllitic sheen</option><option value="schistose">Schistose (visible aligned minerals)</option><option value="gneissic">Gneissic banding</option><option value="granoblastic">Granoblastic / non-foliated</option><option value="hornfelsic">Hornfelsic / very fine, hard</option><option value="cataclastic">Cataclastic / crushed</option></select>
+   <label>Dominant minerals (select best match)</label><select id="metaMineral"><option value="mica">Micas + quartz</option><option value="quartz">Quartz</option><option value="calcite">Calcite / dolomite</option><option value="amphibole">Amphibole + plagioclase</option><option value="garnet">Garnet + mica / quartz</option><option value="pyroxene">Pyroxene + plagioclase</option><option value="chlorite">Chlorite + epidote + actinolite</option><option value="feldspar">Feldspar + quartz + biotite</option></select>
+   <label>Protolith (original rock)</label><select id="protolith"><option value="mud">Mudstone / shale</option><option value="sand">Sandstone</option><option value="limestone">Limestone / dolostone</option><option value="mafic">Mafic igneous rock (basalt / gabbro)</option><option value="felsic">Felsic igneous rock (granite / rhyolite)</option><option value="unknown">Unknown</option></select>
+   <label>Metamorphic grade (if known)</label><select id="metaGrade"><option value="unknown">Not determined</option><option value="low">Low grade</option><option value="medium">Medium grade</option><option value="high">High grade</option></select>
+   <div class="actions"><button class="primary" id="classifyMeta">Build description</button></div>
+  </div>
+  <div class="panel"><h2>Likely rock & description</h2><div id="metaResult" class="result"><span class="small">Choose the features to generate a likely name and description.</span></div>
+   <h3>Common metamorphic index / diagnostic minerals</h3><div class="cards">
+    <div class="info"><h3>Chlorite</h3><p>Common in low-grade metamorphism of pelitic and mafic rocks.</p></div><div class="info"><h3>Biotite</h3><p>Often appears with increasing grade in pelitic rocks.</p></div><div class="info"><h3>Garnet</h3><p>Can indicate medium-grade conditions in suitable compositions.</p></div><div class="info"><h3>Staurolite</h3><p>Common diagnostic mineral in some medium-grade pelites.</p></div><div class="info"><h3>Kyanite / sillimanite</h3><p>Useful pressure-temperature indicators in appropriate rocks.</p></div><div class="info"><h3>Hornblende</h3><p>Common in amphibolite-facies mafic rocks.</p></div>
+   </div>
+   <p class="hint">Grade alone does not uniquely determine a rock name or metamorphic facies. Mineral assemblage, bulk composition, pressure-temperature conditions and texture all matter.</p>
+  </div>
+ </div>
+</section>
+
+<section id="sedimentary" class="view">
+ <h2 class="sectiontitle">Sedimentary rock classifier</h2>
+ <div class="layout">
+  <div class="panel">
+   <h2>Enter sedimentary features</h2>
+   <label>Rock family</label><select id="sedFamily"><option value="clastic">Clastic / siliciclastic</option><option value="carbonate">Carbonate</option><option value="chemical">Chemical / evaporite</option><option value="organic">Organic-rich / biogenic</option></select>
+   <label>Grain size / texture</label><select id="sedSize"><option value="gravel">Gravel-sized clasts (&gt;2 mm)</option><option value="sand">Sand-sized (1/16–2 mm)</option><option value="silt">Silt-sized</option><option value="clay">Clay-sized / very fine</option><option value="crystalline">Crystalline</option><option value="fossil">Fossil / shell-rich</option></select>
+   <label>Composition / key clue</label><select id="sedComp"><option value="quartz">Quartz-rich</option><option value="feldspar">Feldspar-rich</option><option value="lithic">Rock-fragment-rich</option><option value="carbonate">Calcite / aragonite</option><option value="dolomite">Dolomite</option><option value="gypsum">Gypsum</option><option value="halite">Halite</option><option value="silica">Microcrystalline silica</option><option value="organic">Organic matter / plant debris</option></select>
+   <label>Clast roundness (for gravel)</label><select id="sedRound"><option value="rounded">Rounded</option><option value="angular">Angular</option><option value="mixed">Mixed / not sure</option></select>
+   <label>Additional features</label><textarea id="sedNotes" rows="2" placeholder="e.g. cross-bedding, laminations, fossils, poor sorting..."></textarea>
+   <div class="actions"><button class="primary" id="classifySed">Classify sedimentary rock</button></div>
+  </div>
+  <div class="panel"><h2>Likely name & description</h2><div id="sedResult" class="result"><span class="small">Choose the properties to generate a likely sedimentary rock name.</span></div>
+   <h3>Quick texture guide</h3><div class="cards"><div class="info"><h3>Conglomerate</h3><p>Rounded gravel-sized clasts in a finer matrix or cement.</p></div><div class="info"><h3>Breccia</h3><p>Angular gravel-sized clasts.</p></div><div class="info"><h3>Sandstone</h3><p>Sand-sized grains; composition helps define the subtype.</p></div><div class="info"><h3>Mudrock</h3><p>Very fine-grained silt- and clay-sized sediment.</p></div><div class="info"><h3>Limestone</h3><p>Mostly carbonate minerals, commonly calcite.</p></div><div class="info"><h3>Evaporite</h3><p>Chemical precipitation, e.g. gypsum or halite.</p></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="minerals" class="view">
+ <h2 class="sectiontitle">Mineral reference guide</h2>
+ <p class="hint">A quick petrography reference for common rock-forming and diagnostic minerals. Identification should use multiple properties, not color alone.</p>
+ <div class="panel"><input id="minSearch" placeholder="Search mineral, group, or property…"><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Mineral</th><th>Group / formula</th><th>Common occurrence</th><th>Useful identifying clue</th></tr></thead><tbody id="minTable"></tbody></table></div></div>
+</section>
+<footer class="hint" style="text-align:center;margin-top:28px">PetroLab is an educational aid. Confirm classifications with thin-section petrography, full IUGS diagrams, field relations and your course reference.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const minerals=[
+ ['Quartz','Tectosilicate · SiO₂','Granite, rhyolite, sandstone, quartzite','Hard; no cleavage; commonly colorless in thin section.'],
+ ['Alkali feldspar','Tectosilicate · K-feldspar','Granite, syenite, rhyolite','Often perthitic; two cleavages near 90°.'],
+ ['Plagioclase','Tectosilicate · Na-Ca feldspar','Gabbro, diorite, basalt, andesite','Polysynthetic (albite) twinning is common.'],
+ ['Orthopyroxene','Pyroxene · (Mg,Fe)SiO₃','Peridotite, norite, some basalts','Two cleavages near 90°; commonly low interference colors.'],
+ ['Clinopyroxene','Pyroxene · Ca-Mg-Fe silicate','Gabbro, basalt, pyroxenite','Two cleavages near 90°; commonly higher relief.'],
+ ['Olivine','Nesosilicate · (Mg,Fe)₂SiO₄','Peridotite, komatiite, basalt','High relief, fractures, no cleavage; alteration to serpentine.'],
+ ['Hornblende','Amphibole · complex Ca-Na silicate','Diorite, amphibolite, andesite','Two cleavages about 56° and 124°.'],
+ ['Biotite','Mica · K(Mg,Fe)₃AlSi₃O₁₀(OH)₂','Granite, schist, gneiss','One perfect cleavage; brown pleochroism.'],
+ ['Muscovite','Mica · KAl₂(AlSi₃O₁₀)(OH)₂','Granite, pegmatite, schist','One perfect cleavage; commonly colorless.'],
+ ['Garnet','Nesosilicate · X₃Y₂(SiO₄)₃','Schist, gneiss, eclogite','High relief; no cleavage; commonly equant porphyroblasts.'],
+ ['Chlorite','Phyllosilicate','Greenschist, altered mafic rocks','Green color / low-grade alteration; anomalous interference colors.'],
+ ['Epidote','Sorosilicate · Ca₂(Al,Fe)₃(SiO₄)₃(OH)','Greenschist, altered plagioclase','High relief; commonly pistachio green.'],
+ ['Actinolite','Amphibole · Ca₂(Mg,Fe)₅Si₈O₂₂(OH)₂','Greenschist, amphibolite transition','Elongate green amphibole; amphibole cleavage angles.'],
+ ['Calcite','Carbonate · CaCO₃','Limestone, marble, veins','Reacts with dilute HCl; rhombohedral cleavage.'],
+ ['Dolomite','Carbonate · CaMg(CO₃)₂','Dolostone, altered limestone','Weak acid reaction when powdered / warm acid.'],
+ ['Serpentine','Phyllosilicate group','Serpentinite, altered ultramafic rocks','Greasy/waxy appearance; mesh texture may occur.'],
+ ['Magnetite','Oxide · Fe₃O₄','Many igneous and metamorphic rocks','Strongly magnetic; opaque in thin section.'],
+ ['Ilmenite','Oxide · FeTiO₃','Mafic igneous rocks','Opaque Fe-Ti oxide; commonly associated with magnetite.'],
+ ['Zircon','Nesosilicate · ZrSiO₄','Accessory in felsic igneous rocks','Very high relief; may show metamict rims / zoning.']
+];
+const igBase=[['Quartz','Q',0],['Alkali feldspar','A',0],['Plagioclase','P',0],['Feldspathoid','F',0],['Olivine','M',0],['Pyroxene','M',0],['Amphibole','M',0],['Biotite','M',0],['Other mafic / accessory','M',0]];
+function row(name,group,val=0){return `<div class="mineralrow"><input class="mname" value="${name}" aria-label="Mineral name"><input class="mval" type="number" min="0" max="100" step="0.1" value="${val}" aria-label="Mineral volume percent"><button title="Remove" class="remove">×</button></div>`}
+function renderInputs(items=igBase){$('mineralInputs').innerHTML=items.map(x=>row(x[0],x[1],x[2])).join('');document.querySelectorAll('.remove').forEach(b=>b.onclick=()=>b.parentElement.remove())}
+renderInputs();
+$('addMineral').onclick=()=>{ $('mineralInputs').insertAdjacentHTML('beforeend',row('New mineral','M',0));document.querySelectorAll('.remove').forEach(b=>b.onclick=()=>b.parentElement.remove())};
+$('clearIg').onclick=()=>renderInputs(igBase.map(x=>[x[0],x[1],0]));
+$('sampleIg').onclick=()=>renderInputs([['Quartz','Q',15],['Alkali feldspar','A',35],['Plagioclase','P',40],['Feldspathoid','F',0],['Olivine','M',0],['Pyroxene','M',5],['Amphibole','M',3],['Biotite','M',2]]);
+function readMinerals(){let out={Q:0,A:0,P:0,F:0,M:0,unknown:[]};document.querySelectorAll('#mineralInputs .mineralrow').forEach(r=>{let n=r.querySelector('.mname').value.trim(),v=Math.max(0,Number(r.querySelector('.mval').value)||0),s=n.toLowerCase();let k=/quartz/.test(s)?'Q':/(alkali|orthoclase|microcline|sanidine|k.feldspar)/.test(s)?'A':/(plagioclase|albite|anorthite|labradorite|andesine|bytownite)/.test(s)?'P':/(feldspathoid|nepheline|leucite|sodalite)/.test(s)?'F':/(olivine|pyroxene|augite|diopside|hypersthene|enstatite|hornblende|amphibole|biotite|muscovite|garnet|magnetite|ilmenite|chlorite|serpentine)/.test(s)?'M':'unknown';if(k==='unknown')out.unknown.push(n);else out[k]+=v});return out}
+function qapfPoint(Q,A,P){let sum=Q+A+P;if(!sum)return null;let q=Q/sum,a=A/sum,p=P/sum;return {x:310+(a-p)*235,y:455-q*400,q,a,p}}
+function setPlot(p,label){let c=$('qPoint'),t=$('qPointLabel');if(!p){c.classList.add('hidden');t.classList.add('hidden');return}c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);t.setAttribute('x',Math.min(470,p.x+12));t.setAttribute('y',Math.max(65,p.y-12));t.textContent=label||'Your sample';c.classList.remove('hidden');t.classList.remove('hidden')}
+function classifyIg(){let v=readMinerals(),total=v.Q+v.A+v.P+v.F+v.M,setting=$('setting').value,texture=$('texture').value;let desc=[],name='';if(total<=0){$('igResult').innerHTML='<b>Enter at least one mineral percentage.</b>';return}
+let hasF=v.F>0,hasQ=v.Q>0;if(hasF&&hasQ){$('igResult').innerHTML='<b>Check your data:</b> modal quartz and feldspathoid are not stable together in the standard QAPF classification. Recheck mineral identification or data entry.';return}
+let qsum=v.Q+v.A+v.P+v.F;let p=null;
+if(qsum>0&&!hasF){p=qapfPoint(v.Q,v.A,v.P);let q=v.Q/qsum*100,a=v.A/qsum*100,pl=v.P/qsum*100;
+ if(q>=90)name='Quartzolite';else if(q>=60)name='Quartz-rich granitoid';else if(q>=20){if(a>=65)name='Alkali-feldspar granite';else if(pl>=65)name='Granodiorite / tonalitic field';else name='Monzogranite–syenogranite field';}else if(q>=5){if(a>=90)name='Quartz alkali-feldspar syenite';else if(pl>=90)name='Quartz diorite / quartz gabbro / quartz anorthosite field';else name='Quartz-bearing granitoid / dioritoid field';}else{if(a>=90)name='Alkali-feldspar syenite';else if(pl>=90)name='Diorite / gabbro / anorthosite family';else name='Syenite–monzonite–monzodiorite / monzogabbro field';}
+ desc.push(`QAP proportions normalized: Q ${q.toFixed(1)}%, A ${a.toFixed(1)}%, P ${pl.toFixed(1)}%.`);
+ $('plotReadout').innerHTML=`<b>Normalized QAP:</b> Q ${q.toFixed(1)}% · A ${a.toFixed(1)}% · P ${pl.toFixed(1)}%<br><span class="small">Mafic minerals excluded from QAP normalization.</span>`;setPlot(p);
+}else if(hasF){name='Feldspathoid-bearing igneous rock';desc.push(`Feldspathoid recorded (${v.F.toFixed(1)}%). Use the F-A-P half of the full QAPF diagram; this simplified plot does not position F-bearing samples.`);$('plotReadout').innerHTML='Feldspathoid-bearing sample: full F-A-P classification is needed.';setPlot(null)}
+else{name='Ultramafic / mafic rock — QAP data missing';$('plotReadout').innerHTML='No QAP minerals entered; no QAPF point can be plotted.';setPlot(null)}
+let maficPct=total?100*qsum/total:0;let broad=maficPct<10?'felsic':maficPct<35?'intermediate':maficPct<65?'mafic':'ultramafic';if(v.M/total>=0.9)name='Ultramafic rock (QAPF not applicable / insufficient QAP)';
+let textureName={coarse:'coarse-grained (phaneritic)',medium:'medium-grained',fine:'fine-grained (aphanitic)',glassy:'glassy',porphyritic:'porphyritic',pegmatitic:'pegmatitic / very coarse-grained',pyroclastic:'pyroclastic'}[texture];
+let settingName={plutonic:'plutonic / intrusive',volcanic:'volcanic / extrusive',hypabyssal:'hypabyssal / shallow intrusive',unknown:'setting not specified'}[setting];
+desc.push(`Texture: ${textureName}. Setting: ${settingName}.`);desc.push(`Approximate mafic-mineral proportion: ${(v.M/total*100).toFixed(1)}%; broad compositional tendency: ${broad}.`);
+if(broad==='ultramafic')desc.push('If olivine and pyroxene dominate, consider peridotite (e.g. dunite, harzburgite, lherzolite) or pyroxenite subdivisions using the appropriate olivine–orthopyroxene–clinopyroxene modal plot.');
+if(setting==='plutonic'&&texture==='coarse')desc.push('Coarse visible crystals support an intrusive/plutonic interpretation, but grain size alone does not establish emplacement depth.');
+if(setting==='volcanic'&&texture==='fine')desc.push('Fine groundmass is consistent with rapid cooling at or near the surface.');
+let note=$('igNotes').value.trim();if(note)desc.push('Additional observations: '+note);
+if(v.unknown.length)desc.push('Unassigned minerals not included in the calculation: '+v.unknown.join(', ')+'.');
+$('igResult').innerHTML=`<div class="rock">${name}</div><span class="pill">${broad}</span><span class="pill">${textureName}</span><span class="pill">${settingName}</span><p>${desc.join(' ')}</p><p class="small">Preliminary identification only. For a formal IUGS name, use exact modal point location, plagioclase composition (An%), and the relevant mafic-mineral / rock-family diagram.</p>`;
+}
+$('classifyIg').onclick=classifyIg;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view))});
+$('classifyVol').onclick=()=>{let size=$('clastSize').value,shape=$('clastShape').value,mat=$('clastMaterial').value,coarse=$('coarseAmount').value,name='',desc='';if(size==='ash'){name='Tuff';desc='Ash-sized pyroclasts (<2 mm) dominate. If the ash is consolidated, the rock is called tuff.';if(mat==='crystal')name='Crystal tuff';if(mat==='lithic')name='Lithic tuff';if(mat==='vitric')name='Vitric tuff';}else if(size==='lapilli'){name=coarse==='mostlyash'?'Lapilli tuff':'Lapillistone / lapilli-rich tuff';desc='Lapilli-sized pyroclasts (2–64 mm) are present. Lapillistone is used where lapilli dominate; lapilli tuff contains abundant ash matrix.';}else{name=shape==='angular'?'Volcanic block breccia':shape==='rounded'?'Bomb-rich pyroclastic deposit':'Bomb-and-block breccia / coarse pyroclastic deposit';desc=shape==='angular'?'Angular volcanic clasts larger than 64 mm are blocks; a deposit dominated by these is a volcanic breccia.':shape==='rounded'?'Rounded or streamlined clasts larger than 64 mm are bombs, formed while molten or semi-molten.':'Clasts larger than 64 mm occur; shape is needed to distinguish bombs from blocks.';}let m={lithic:'lithic fragments',crystal:'crystal fragments',vitric:'volcanic glass / pumice shards',mixed:'mixed fragment types'}[mat];desc+=` Composition is described as ${m}.`;let notes=$('volNotes').value.trim();if(notes)desc+=' Field notes: '+notes;$('volResult').innerHTML=`<div class="rock">${name}</div><p>${desc}</p><span class="pill">${size==='ash'?'<2 mm':size==='lapilli'?'2–64 mm':'>64 mm'}</span><span class="pill">${m}</span><p class="small">Use bedding, welding, sorting, matrix proportion and clast origin to refine the deposit name. “Tuff” is a rock term for consolidated ash-rich pyroclastic material.</p>`};
+$('volExample').onclick=()=>{$('clastSize').value='large';$('clastShape').value='angular';$('clastMaterial').value='lithic';$('coarseAmount').value='dominant';$('volNotes').value='Poorly sorted angular volcanic fragments in a finer ash matrix.'};
+$('classifyMeta').onclick=()=>{let t=$('metaTexture').value,m=$('metaMineral').value,p=$('protolith').value,g=$('metaGrade').value;let names={slatey:'Slate',phyllitic:'Phyllite',schistose:'Schist',gneissic:'Gneiss',granoblastic:m==='calcite'?'Marble':m==='quartz'?'Quartzite':m==='pyroxene'?'Granulite':'Granofels',hornfelsic:'Hornfels',cataclastic:'Cataclasite'};let name=names[t];if(t==='schistose'&&m==='garnet')name='Garnet-mica schist';if(t==='schistose'&&m==='chlorite')name='Chlorite schist';if(t==='granoblastic'&&m==='amphibole')name='Amphibolite';if(t==='granoblastic'&&m==='feldspar')name='Granulite / granofels';let prot={mud:'mudstone / shale',sand:'sandstone',limestone:'limestone / dolostone',mafic:'mafic igneous rock',felsic:'felsic igneous rock',unknown:'unknown protolith'}[p],grade={unknown:'not specified',low:'low',medium:'medium',high:'high'}[g],min={mica:'micas and quartz',quartz:'quartz',calcite:'calcite / dolomite',amphibole:'amphibole and plagioclase',garnet:'garnet with mica / quartz',pyroxene:'pyroxene and plagioclase',chlorite:'chlorite, epidote and actinolite',feldspar:'feldspar, quartz and biotite'}[m];let desc=`A likely ${name.toLowerCase()} derived from ${prot}. It has a ${t==='slatey'?'slaty cleavage':t==='phyllitic'?'phyllitic sheen':t==='schistose'?'schistose foliation':t==='gneissic'?'gneissic compositional banding':t==='granoblastic'?'granoblastic, interlocking texture':t==='hornfelsic'?'fine-grained hornfelsic texture':'cataclastic crushed texture'}. The selected mineral assemblage is ${min}. The indicated metamorphic grade is ${grade}.`;if(p==='mud')desc+=' Progressive metamorphism of pelitic rocks may produce slate, phyllite, schist and gneiss, depending on grade and conditions.';if(p==='limestone')desc+=' Carbonate protoliths commonly recrystallize to marble.';if(p==='sand')desc+=' Quartz-rich sandstone may recrystallize to quartzite.';if(p==='mafic')desc+=' Mafic protoliths may form greenschist, amphibolite or granulite assemblages depending on P–T conditions.';$('metaResult').innerHTML=`<div class="rock">${name}</div><span class="pill">${grade} grade</span><span class="pill">${prot}</span><p>${desc}</p><p class="small">This is a likely name from selected features, not a definitive diagnosis. Confirm the mineral assemblage and foliation in hand sample / thin section.</p>`};
+$('classifySed').onclick=()=>{let f=$('sedFamily').value,s=$('sedSize').value,c=$('sedComp').value,r=$('sedRound').value,n='',d='';if(f==='clastic'){if(s==='gravel')n=r==='angular'?'Breccia':r==='rounded'?'Conglomerate':'Conglomerate / breccia';else if(s==='sand')n=c==='feldspar'?'Arkose (feldspathic sandstone)':c==='lithic'?'Lithic sandstone':c==='quartz'?'Quartz arenite':'Sandstone';else n=s==='silt'?'Siltstone':'Mudstone / shale';d='Clastic rock classified mainly by grain size, composition, sorting, roundness and matrix.';}else if(f==='carbonate'){n=s==='fossil'?'Fossiliferous limestone':c==='dolomite'?'Dolostone': 'Limestone';d='Carbonate sedimentary rock; use fossil content, grain support and depositional texture (e.g. Dunham classification) for a more precise name.';}else if(f==='chemical'){n=c==='gypsum'?'Gypsum rock':c==='halite'?'Rock salt (halite)':c==='silica'?'Chert':c==='carbonate'?'Chemical limestone':'Chemical sedimentary rock';d='Chemical sedimentary rock formed by precipitation from solution or chemical/biochemical processes.';}else{n=c==='organic'?'Coal / organic-rich sedimentary rock':s==='fossil'?'Bioclastic limestone':'Biogenic sedimentary rock';d='Organic-rich or biogenic sediment; inspect fossil type, organic content and degree of compaction.';}let note=$('sedNotes').value.trim();if(note)d+=' Observed features: '+note;$('sedResult').innerHTML=`<div class="rock">${n}</div><span class="pill">${f}</span><p>${d}</p><p class="small">Preliminary textural/compositional name. For carbonate rocks, consider Dunham or Folk classification; for sandstone, use framework-grain proportions and matrix content.</p>`};
+function renderMinerals(q=''){let rows=minerals.filter(a=>a.join(' ').toLowerCase().includes(q.toLowerCase()));$('minTable').innerHTML=rows.map(a=>'<tr>'+a.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')||'<tr><td colspan="4">No matching mineral.</td></tr>'}
+renderMinerals();$('minSearch').oninput=e=>renderMinerals(e.target.value);
+</script>
+</body></html>
